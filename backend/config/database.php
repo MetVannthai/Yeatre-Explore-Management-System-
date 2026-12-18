@@ -38,6 +38,15 @@ return [
             'prefix' => '',
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
         ],
+        'turso' => [
+            'driver' => 'turso',
+            'db_url' => env('DB_URL'),
+            'access_token' => env('DB_ACCESS_TOKEN'),
+            'db_replica' => null,
+            'prefix' => '',
+            'foreign_key_constraints' => true,
+            'sticky' => true,
+        ],
 
         'mysql' => [
             'driver' => 'mysql',
@@ -144,7 +153,7 @@ return [
 
         'options' => [
             'cluster' => env('REDIS_CLUSTER', 'redis'),
-            'prefix' => env('REDIS_PREFIX', Str::slug(env('APP_NAME', 'laravel'), '_').'_database_'),
+            'prefix' => env('REDIS_PREFIX', Str::slug(env('APP_NAME', 'laravel'), '_') . '_database_'),
         ],
 
         'default' => [
