@@ -6,6 +6,9 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
         <title>{{ config('app.name', 'Laravel') }}</title>
+        <link rel="icon" type="image/png" href="{{ asset('favicon-circle.png') }}?v=4">
+        <link rel="shortcut icon" type="image/png" href="{{ asset('favicon-circle.png') }}?v=4">
+        <link rel="apple-touch-icon" href="{{ asset('favicon-circle.png') }}?v=4">
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
