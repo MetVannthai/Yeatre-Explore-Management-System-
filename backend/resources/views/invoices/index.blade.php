@@ -30,7 +30,7 @@
                         <p class="mt-1 text-sm text-gray-500">Use customer details, status, or invoice and trip dates.</p>
                     </div>
                     <span class="inline-flex w-fit items-center rounded-full bg-rose-50 px-3 py-1 text-sm font-semibold text-red-900">
-                        {{ number_format($invoices->total()) }} {{ $invoices->total() === 1 ? 'invoice' : 'invoices' }}
+                        {{ number_format($invoices->total()) }} {{ $invoices->total() === 1 ? 'invoice' : 'Invoices' }}
                     </span>
                 </div>
 
@@ -92,8 +92,8 @@
                         <h3 class="text-base font-semibold text-gray-900">Invoice directory</h3>
                         <p class="mt-1 text-sm text-gray-500">View and print invoices, or record additional payments.</p>
                     </div>
-                    <p class="text-sm tabular-nums text-gray-500">
-                        Showing {{ $invoices->firstItem() ?? 0 }}–{{ $invoices->lastItem() ?? 0 }} of {{ number_format($invoices->total()) }}
+                    <p class="inline-flex w-fit items-center rounded-full bg-rose-50 px-3 py-1 text-sm font-semibold text-red-900">
+                        Total All Invoice: {{ number_format($invoices->total()) }}
                     </p>
                 </div>
 
@@ -141,14 +141,14 @@
                                     </td>
                                     <td class="whitespace-nowrap px-5 py-4">
                                         <div class="flex items-center gap-2">
-                                            <a class="rounded-md px-2 py-1 text-xs font-semibold text-red-800 hover:bg-rose-50" href="{{ route('invoices.show', $invoice) }}">View</a>
+                                            {{-- <a class="rounded-md px-2 py-1 text-xs font-semibold text-red-800 hover:bg-rose-50" href="{{ route('invoices.show', $invoice) }}">View</a> --}}
                                             @if ($invoice->status !== 'cancelled')
                                                 <a class="rounded-md px-2 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-50" href="{{ route('invoices.edit', $invoice) }}">Update</a>
                                             @endif
-                                            <form method="POST" action="{{ route('invoices.destroy', $invoice) }}" onsubmit="return confirm('Move this invoice to deleted history?')">
+                                            <form method="POST" action="{{ route('invoices.destroy', $invoice) }}" data-delete-invoice-form>
                                                 @csrf
                                                 @method('DELETE')
-                                                <button class="rounded-md px-2 py-1 text-xs font-semibold text-red-700 hover:bg-rose-50">Delete</button>
+                                                <button type="button" data-delete-invoice class="rounded-md px-2 py-1 text-xs font-semibold text-red-700 hover:bg-rose-50">Delete</button>
                                             </form>
                                         </div>
                                     </td>
@@ -183,4 +183,47 @@
             </section>
         </div>
     </div>
+
+    <dialog id="delete-invoice-dialog" aria-labelledby="delete-invoice-title" class="w-[calc(100%-2rem)] max-w-md rounded-2xl p-0 shadow-xl backdrop:bg-gray-900/50">
+        <div class="p-6">
+            <h2 id="delete-invoice-title" class="text-lg font-semibold text-gray-900">Delete this invoice?</h2>
+            <p class="mt-2 text-sm text-gray-600">This invoice will be moved to deleted history.</p>
+            <div class="mt-6 flex justify-end gap-3">
+                <button type="button" id="cancel-delete-invoice" class="inline-flex min-h-10 items-center justify-center rounded-lg border border-gray-300 px-4 text-sm font-semibold text-gray-700 transition hover:bg-gray-50">
+                    Cancel
+                </button>
+                <button type="button" id="confirm-delete-invoice" class="inline-flex min-h-10 items-center justify-center rounded-lg bg-red-800 px-4 text-sm font-semibold text-white transition hover:bg-red-900">
+                    Delete
+                </button>
+            </div>
+        </div>
+    </dialog>
+
+    <script>
+        (() => {
+            const dialog = document.getElementById("delete-invoice-dialog");
+            const cancelButton = document.getElementById("cancel-delete-invoice");
+            const confirmButton = document.getElementById("confirm-delete-invoice");
+            let pendingForm = null;
+
+            document.querySelectorAll("[data-delete-invoice]").forEach((button) => {
+                button.addEventListener("click", () => {
+                    pendingForm = button.closest("[data-delete-invoice-form]");
+                    if (pendingForm) dialog.showModal();
+                });
+            });
+
+            cancelButton.addEventListener("click", () => dialog.close());
+            dialog.addEventListener("close", () => {
+                pendingForm = null;
+            });
+            confirmButton.addEventListener("click", () => {
+                if (!pendingForm) return;
+                const form = pendingForm;
+                pendingForm = null;
+                dialog.close();
+                form.requestSubmit();
+            });
+        })();
+    </script>
 </x-app-layout>

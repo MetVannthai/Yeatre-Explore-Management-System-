@@ -1318,6 +1318,9 @@
           enctype="multipart/form-data"
           novalidate
         >
+          @if($isEditing)
+            @method('PATCH')
+          @endif
           @csrf
           @if ($isEditing)
             @method('PATCH')
@@ -1548,7 +1551,7 @@
               {{ $isEditing ? 'Update Invoice' : 'Save Invoice' }}
             </button>
             @if ($isEditing)
-              <a class="button-secondary" href="{{ route('invoices.show', $invoice) }}">Cancel</a>
+              <a class="button-secondary" href="{{ route('invoices.index') }}">Cancel</a>
             @endif
             @unless ($invoice)
               <button class="button-secondary" type="submit" name="submit_action" value="print">

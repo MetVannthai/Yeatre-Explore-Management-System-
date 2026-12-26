@@ -54,6 +54,11 @@ class InvoiceHistoryTest extends TestCase
             ->assertSee(route('invoices.edit', $invoice), false)
             ->assertSee('Update')
             ->assertSee('Delete')
+            ->assertSee('Delete this invoice?')
+            ->assertSee('This invoice will be moved to deleted history.')
+            ->assertSee('id="cancel-delete-invoice"', false)
+            ->assertSee('id="confirm-delete-invoice"', false)
+            ->assertDontSee('onsubmit="return confirm(', false)
             ->assertDontSee('>Print</a>', false);
         $this->get(route('customers.index'))
             ->assertOk()
@@ -79,6 +84,7 @@ class InvoiceHistoryTest extends TestCase
             ->assertSee('value="Hot Eam"', false)
             ->assertSee('value="50.00"', false)
             ->assertSee('name="_method" value="PATCH"', false)
+            ->assertSee('href="'.route('invoices.index').'"', false)
             ->assertDontSee('class="invoice-fields" disabled', false);
 
         $data = $this->invoiceData();
@@ -256,14 +262,14 @@ class InvoiceHistoryTest extends TestCase
 
         $this->get(route('invoices.index', ['search' => 'Pagination']))
             ->assertOk()
-            ->assertSee('Showing 1–10 of 11')
+            ->assertSee('Total Record: 11')
             ->assertSee('Pagination Customer 11')
             ->assertDontSee('Pagination Customer 1</a>', false)
             ->assertSee('page=2', false);
 
         $this->get(route('invoices.index', ['search' => 'Pagination', 'page' => 2]))
             ->assertOk()
-            ->assertSee('Showing 11–11 of 11')
+            ->assertSee('Total Record: 11')
             ->assertSee('Pagination Customer 1');
 
         $this->get(route('customers.index', ['search' => 'Pagination']))
@@ -318,6 +324,30 @@ class InvoiceHistoryTest extends TestCase
         $path = Setting::query()->whereKey('khqr_image')->value('value');
         $this->assertIsString($path);
         Storage::disk('public')->assertExists($path);
+    }
+
+    public function test_khqr_crop_is_saved_when_invoice_is_updated(): void
+    {
+        Storage::fake('public');
+        $user = User::factory()->create();
+        $this->actingAs($user);
+
+        $this->post(route('invoices.store'), $this->invoiceData())
+            ->assertSessionHasNoErrors();
+        $invoice = Invoice::query()->firstOrFail();
+        $data = $this->invoiceData();
+        $data['khqr_crop_data'] = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/rN8AAAAASUVORK5CYII=';
+
+        $this->patch(route('invoices.update', $invoice), $data)
+            ->assertSessionHasNoErrors();
+
+        $path = Setting::query()->whereKey('khqr_image')->value('value');
+        $this->assertIsString($path);
+        Storage::disk('public')->assertExists($path);
+
+        $this->get(route('invoices.show', $invoice))
+            ->assertOk()
+            ->assertSee('storage/'.$path, false);
     }
 
     private function invoiceData(): array

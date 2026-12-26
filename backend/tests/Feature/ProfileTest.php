@@ -18,7 +18,13 @@ class ProfileTest extends TestCase
             ->actingAs($user)
             ->get('/profile');
 
-        $response->assertOk();
+        $response
+            ->assertOk()
+            ->assertSee('Are you sure you want to delete your account?')
+            ->assertSee('class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto px-4 py-6 sm:px-0"', false)
+            ->assertSee('name="password"', false)
+            ->assertSee('autocomplete="current-password"', false)
+            ->assertSee('required', false);
     }
 
     public function test_profile_information_can_be_updated(): void

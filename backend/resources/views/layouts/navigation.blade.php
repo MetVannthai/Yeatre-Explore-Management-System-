@@ -2,7 +2,7 @@
     <div class="app-header-brand">
         <x-application-logo class="app-header-logo" />
         <div class="app-header-copy">
-            <h1>YeaTra Explore · Invoice Generator</h1>
+            <h1>YeaTra Explore</h1>
             <p>Create invoices and keep customer and payment details in your history.</p>
         </div>
         <nav class="app-header-nav" aria-label="Main navigation">

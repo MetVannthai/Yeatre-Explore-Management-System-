@@ -28,7 +28,7 @@
                         <p class="mt-1 text-sm text-gray-500">Search by customer name or phone number.</p>
                     </div>
                     <span class="inline-flex w-fit items-center rounded-full bg-rose-50 px-3 py-1 text-sm font-semibold text-red-900">
-                        {{ number_format($customers->total()) }} {{ $customers->total() === 1 ? 'customer' : 'customers' }}
+                        {{ number_format($customers->total()) }} {{ $customers->total() === 1 ? 'ustomer' : 'Customers' }}
                     </span>
                 </div>
 
@@ -90,8 +90,8 @@
                         <h3 class="text-base font-semibold text-gray-900">Customer directory</h3>
                         <p class="mt-1 text-sm text-gray-500">Select a customer to view their invoice history.</p>
                     </div>
-                    <p class="text-sm tabular-nums text-gray-500">
-                        Showing {{ $customers->firstItem() ?? 0 }}–{{ $customers->lastItem() ?? 0 }} of {{ number_format($customers->total()) }}
+                    <p class="inline-flex w-fit items-center rounded-full bg-rose-50 px-3 py-1 text-sm font-semibold text-red-900">
+                        All Customers: {{$customers->total() }}
                     </p>
                 </div>
 
