@@ -169,13 +169,19 @@ POLICY;
             ->with('status', $message);
     }
 
-    public function show(Invoice $invoice): View
+    public function show(Request $request, Invoice $invoice): View
     {
         $this->authorize('view', $invoice);
 
         $invoice->load(['customer', 'items', 'payments', 'creator']);
 
-        return $this->editorView($invoice);
+        $backUrl = route('invoices.index');
+        $fromCustomerId = filter_var($request->query('from_customer'), FILTER_VALIDATE_INT);
+        if ($fromCustomerId !== false && $fromCustomerId === (int) $invoice->getAttribute('customer_id')) {
+            $backUrl = route('customers.show', $fromCustomerId);
+        }
+
+        return $this->editorView($invoice, false, $backUrl);
     }
 
     public function edit(Invoice $invoice): View
@@ -288,13 +294,18 @@ POLICY;
             ->with('status', "Invoice {$invoiceNumber} moved to deleted history.");
     }
 
-    private function editorView(?Invoice $invoice = null, bool $isEditing = false): View
+    private function editorView(
+        ?Invoice $invoice = null,
+        bool $isEditing = false,
+        ?string $backUrl = null,
+    ): View
     {
         $settings = Setting::query()->pluck('value', 'key')->all();
 
         return view('invoices.create', [
             'invoice' => $invoice,
             'isEditing' => $isEditing,
+            'backUrl' => $backUrl ?? route('invoices.index'),
             'settings' => $settings,
             'defaultPolicy' => $settings['default_cancellation_policy'] ?? self::DEFAULT_POLICY,
         ]);

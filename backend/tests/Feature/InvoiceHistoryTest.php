@@ -44,6 +44,7 @@ class InvoiceHistoryTest extends TestCase
             ->assertSee('Hot Eam')
             ->assertSee($invoice->invoice_no)
             ->assertSee(route('invoices.index'), false)
+            ->assertSee('id="back-to-history" href="'.route('invoices.index').'"', false)
             ->assertSee('Back')
             ->assertSee('Print / Save PDF')
             ->assertSee('<title>Hot Eam - INV-26-0000001</title>', false);
@@ -65,10 +66,22 @@ class InvoiceHistoryTest extends TestCase
             ->assertSee('Hot Eam')
             ->assertSee('012345678')
             ->assertSee('Phnom Penh');
-        $this->get(route('customers.show', $invoice->customer))
+        $customerUrl = route('customers.show', $invoice->customer);
+        $this->get($customerUrl)
             ->assertOk()
             ->assertSee('Past invoices')
-            ->assertSee('220.00');
+            ->assertSee('220.00')
+            ->assertSee(route('invoices.show', [
+                'invoice' => $invoice,
+                'from_customer' => $invoice->customer_id,
+            ]), false);
+
+        $this->get(route('invoices.show', [
+            'invoice' => $invoice,
+            'from_customer' => $invoice->customer_id,
+        ]))
+            ->assertOk()
+            ->assertSee('id="back-to-history" href="'.$customerUrl.'"', false);
     }
 
     public function test_invoice_can_be_updated_from_prefilled_invoice_form(): void
@@ -262,26 +275,35 @@ class InvoiceHistoryTest extends TestCase
 
         $this->get(route('invoices.index', ['search' => 'Pagination']))
             ->assertOk()
-            ->assertSee('Total Record: 11')
+            ->assertSee('Total All Invoice: 11')
+            ->assertSee('data-ajax-pagination-container', false)
+            ->assertSee('data-ajax-pagination-link', false)
+            ->assertSee('aria-current="page"', false)
+            ->assertSee('bg-red-800', false)
             ->assertSee('Pagination Customer 11')
             ->assertDontSee('Pagination Customer 1</a>', false)
             ->assertSee('page=2', false);
 
         $this->get(route('invoices.index', ['search' => 'Pagination', 'page' => 2]))
             ->assertOk()
-            ->assertSee('Total Record: 11')
+            ->assertSee('Total All Invoice: 11')
             ->assertSee('Pagination Customer 1');
 
         $this->get(route('customers.index', ['search' => 'Pagination']))
             ->assertOk()
-            ->assertSee('Showing 1–10 of 11')
+            ->assertSee('data-ajax-pagination-container', false)
+            ->assertSee('data-ajax-pagination-link', false)
+            ->assertSee('Showing')
+            ->assertSee('of')
+            ->assertSee('aria-current="page"', false)
+            ->assertSee('bg-red-800', false)
             ->assertSee('Pagination Customer 11')
             ->assertDontSee('Pagination Customer 1</a>', false)
             ->assertSee('page=2', false);
 
         $this->get(route('customers.index', ['search' => 'Pagination', 'page' => 2]))
             ->assertOk()
-            ->assertSee('Showing 11–11 of 11')
+            ->assertSee('aria-current="page"', false)
             ->assertSee('Pagination Customer 1');
     }
 

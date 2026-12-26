@@ -84,7 +84,8 @@
                 </form>
             </section>
 
-            <section class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+            <section id="customer-directory" data-ajax-pagination-container class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+                <p data-pagination-error hidden role="alert" class="border-b border-red-200 bg-red-50 px-5 py-3 text-sm text-red-800 sm:px-6"></p>
                 <div class="flex flex-col gap-1 border-b border-gray-100 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
                     <div>
                         <h3 class="text-base font-semibold text-gray-900">Customer directory</h3>
@@ -149,7 +150,7 @@
 
                 @if ($customers->hasPages())
                     <div class="border-t border-gray-100 bg-gray-50/60 px-5 py-4 sm:px-6">
-                        {{ $customers->links() }}
+                        {{ $customers->links('vendor.pagination.yeatra') }}
                     </div>
                 @endif
             </section>

@@ -39,7 +39,7 @@
                                     <td class="px-4 py-3 text-right">${{ number_format((float) $invoice->total_price, 2) }}</td>
                                     <td class="px-4 py-3 text-right">${{ number_format((float) $invoice->balance_due, 2) }}</td>
                                     <td class="px-4 py-3">{{ ucfirst($invoice->status) }}</td>
-                                    <td class="px-4 py-3"><a class="text-red-800 underline" href="{{ route('invoices.show', $invoice) }}">Open</a></td>
+                                    <td class="px-4 py-3"><a class="text-red-800 underline" href="{{ route('invoices.show', ['invoice' => $invoice, 'from_customer' => $customer->id]) }}">Open</a></td>
                                 </tr>
                             @empty
                                 <tr><td colspan="7" class="px-4 py-10 text-center text-gray-500">No invoices saved for this customer.</td></tr>

@@ -1292,7 +1292,7 @@
         @if (! $isEditing && !session()->has('status'))
           <p class="preview-label invoice-toolbar-label">A4 invoice preview</p>
         @endif
-        <a class="button-secondary" id="back-to-history" href="{{ route('invoices.index') }}">Back</a>
+        <a class="button-secondary" id="back-to-history" href="{{ $backUrl }}">Back</a>
         <a class="button-primary" id="print-invoice" href="#">Print / Save PDF</a>
       </div>
     @endif
